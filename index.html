@@ -1,338 +1,141 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BUQIS — Demo SIAKAD</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>BUQIS — Demo Sistem Informasi Sekolah</title>
+  <meta name="description" content="Demo interaktif BUQ Information System (BUQIS) untuk Admin, Guru, Musyrif, Muallim, dan Wali Santri.">
+  <meta name="theme-color" content="#1b3027">
+
   <style>
     :root {
-      /* Sesuaikan angka ini jika banner Apps Script masih terlihat (naikkan) atau header terpotong (turunkan) */
+      --bg-dark: #1b3027;
+      --bg-matcha: #cbd9b5;
       --gas-banner-offset: 0px;
+      --app-height: 100dvh;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
     html, body {
+      margin: 0;
+      padding: 0;
       width: 100%;
-      height: 100%;
-      min-height: 100dvh;
+      height: 100vh;
+      height: var(--app-height);
       overflow: hidden;
-      background: #1b2a22;
+      background-color: var(--bg-dark);
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-    
-    .frame-wrap {
+
+    .frame-wrapper {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
       overflow: hidden;
+      background-color: var(--bg-dark);
     }
-    
-    .gas-frame {
+
+    #buqis-frame {
       position: absolute;
-      top: calc(-1 * var(--gas-banner-offset));
       left: 0;
-      display: block;
+      top: calc(var(--gas-banner-offset) * -1);
       width: 100%;
-      min-width: 100%;
       height: calc(100% + var(--gas-banner-offset));
       border: 0;
+      display: block;
+      background-color: var(--bg-dark);
     }
 
-    /* Tombol mengambang Akun Demo */
-    .demo-fab {
+    /* Loader ringan saat Apps Script pertama kali dimuat */
+    #app-loader {
       position: fixed;
-      right: 16px;
-      bottom: 16px;
-      z-index: 9999;
-      display: inline-flex;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 7px;
-      padding: 10px 16px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 999px;
-      background: #1f3328;
-      color: #f4f7f2;
+      justify-content: center;
+      gap: 14px;
+      background-color: var(--bg-dark);
+      color: var(--bg-matcha);
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    #app-loader.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
+      border: 3px solid rgba(203, 217, 181, 0.25);
+      border-top-color: var(--bg-matcha);
+      animation: spin 0.8s linear infinite;
+    }
+
+    .loader-label {
       font-size: 13px;
       font-weight: 600;
-      cursor: pointer;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
-      transition: transform 0.15s ease, background 0.15s ease;
-    }
-    .demo-fab:hover { background: #294435; transform: translateY(-1px); }
-
-    /* Panel daftar akun demo */
-    .demo-panel {
-      position: fixed;
-      right: 16px;
-      bottom: 66px;
-      z-index: 9998;
-      width: min(340px, calc(100vw - 24px));
-      max-height: calc(100vh - 110px);
-      overflow-y: auto;
-      padding: 14px;
-      border-radius: 16px;
-      background: rgba(247, 249, 245, 0.97);
-      backdrop-filter: blur(10px);
-      color: #1c2821;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
-      border: 1px solid rgba(28, 40, 33, 0.1);
-      display: none;
-    }
-    .demo-panel.open { display: block; animation: fadeUp 0.16s ease-out; }
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Penyesuaian layar HP agar tidak menutupi bottom nav bar */
-    @media (max-width: 768px) {
-      .demo-fab {
-        right: 12px;
-        bottom: 78px;
-        padding: 8px 13px;
-        font-size: 12px;
-      }
-      .demo-panel {
-        right: 12px;
-        bottom: 122px;
-        max-height: calc(100vh - 150px);
-      }
-    }
-
-    .panel-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid rgba(28, 40, 33, 0.1);
-    }
-    .panel-head h2 { font-size: 14px; font-weight: 700; }
-    .close-btn {
-      border: 0;
-      background: transparent;
-      font-size: 18px;
-      line-height: 1;
-      color: #5a6a60;
-      cursor: pointer;
-      padding: 2px 6px;
-    }
-
-    .acct-card {
-      background: #ffffff;
-      border: 1px solid rgba(28, 40, 33, 0.08);
-      border-radius: 10px;
-      padding: 10px;
-      margin-bottom: 8px;
-    }
-    .acct-card:last-of-type { margin-bottom: 0; }
-    .acct-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 4px;
-    }
-    .acct-role {
-      font-size: 11px;
-      font-weight: 700;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
-      letter-spacing: 0.03em;
-      padding: 2px 7px;
-      border-radius: 6px;
-      background: #dce8d4;
-      color: #1f3328;
+      opacity: 0.9;
     }
-    .acct-name { font-size: 12px; color: #4f5f56; font-weight: 500; }
-    .acct-note { font-size: 11px; color: #6c7a72; margin-top: 5px; line-height: 1.35; }
 
-    .cred-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      margin-top: 6px;
-      font-size: 12px;
-      background: #f3f6f1;
-      border-radius: 7px;
-      padding: 5px 8px;
+    @keyframes spin {
+      to { transform: rotate(360deg); }
     }
-    .cred-val {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
-      color: #16221b;
-    }
-    .cred-label { color: #637369; font-size: 11px; margin-right: 4px; }
-    .copy-btn {
-      border: 0;
-      background: #1f3328;
-      color: #fff;
-      font-size: 11px;
-      font-weight: 600;
-      padding: 3px 8px;
-      border-radius: 5px;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .copy-btn:hover { background: #2c4a39; }
-
-    .toast {
-      position: fixed;
-      left: 50%;
-      bottom: 86px;
-      transform: translateX(-50%);
-      z-index: 10000;
-      background: #111b15;
-      color: #fff;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 8px 14px;
-      border-radius: 999px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.18s ease;
-    }
-    .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
-  <div class="frame-wrap">
-    <iframe
-      class="gas-frame"
-      src="https://script.google.com/macros/s/AKfycbwCqS0IW_6AMk86PVQ9r1rgVwVdb5mN5TJIJDa3B1hWDs374Lgeq_OrBpiyYqde_ymB/exec"
-      allow="camera; microphone; geolocation; clipboard-read; clipboard-write"
-      allowfullscreen
-    ></iframe>
+  <div id="app-loader" aria-live="polite">
+    <div class="spinner"></div>
+    <div class="loader-label">Memuat BUQIS Demo…</div>
   </div>
 
-  <button class="demo-fab" id="toggleDemo" type="button" aria-expanded="false">
-    🔑 Akun Demo
-  </button>
-
-  <section class="demo-panel" id="demoPanel" aria-label="Daftar Akun Demo">
-    <div class="panel-head">
-      <h2>Akun Demo SIAKAD</h2>
-      <button class="close-btn" id="closeDemo" type="button" aria-label="Tutup">×</button>
-    </div>
-
-    <div class="acct-card">
-      <div class="acct-top">
-        <span class="acct-role">Admin Sekolah</span>
-        <span class="acct-name">Administrator Demo</span>
-      </div>
-      <div class="cred-row">
-        <div><span class="cred-label">User:</span><span class="cred-val">admin</span></div>
-        <button class="copy-btn" data-copy="admin">Salin</button>
-      </div>
-      <div class="cred-row">
-        <div><span class="cred-label">Pass:</span><span class="cred-val">123456</span></div>
-        <button class="copy-btn" data-copy="123456">Salin</button>
-      </div>
-    </div>
-
-    <div class="acct-card">
-      <div class="acct-top">
-        <span class="acct-role">Guru</span>
-        <span class="acct-name">Eko Prasetyo (1A)</span>
-      </div>
-      <div class="cred-row">
-        <div><span class="cred-label">User:</span><span class="cred-val">G0007</span></div>
-        <button class="copy-btn" data-copy="G0007">Salin</button>
-      </div>
-      <div class="cred-row">
-        <div><span class="cred-label">Pass:</span><span class="cred-val">demo123</span></div>
-        <button class="copy-btn" data-copy="demo123">Salin</button>
-      </div>
-    </div>
-
-    <div class="acct-card">
-      <div class="acct-top">
-        <span class="acct-role">Musyrif</span>
-        <span class="acct-name">Drs. Budi Santoso</span>
-      </div>
-      <div class="cred-row">
-        <div><span class="cred-label">User:</span><span class="cred-val">G0001</span></div>
-        <button class="copy-btn" data-copy="G0001">Salin</button>
-      </div>
-      <div class="cred-row">
-        <div><span class="cred-label">Pass:</span><span class="cred-val">demo123</span></div>
-        <button class="copy-btn" data-copy="demo123">Salin</button>
-      </div>
-      <p class="acct-note">Akses <code>s_dompet, s_tabungan</code> &amp; pembimbing Kamar 14.</p>
-    </div>
-
-    <div class="acct-card">
-      <div class="acct-top">
-        <span class="acct-role">Muallim</span>
-        <span class="acct-name">Indah Permata</span>
-      </div>
-      <div class="cred-row">
-        <div><span class="cred-label">User:</span><span class="cred-val">G0014</span></div>
-        <button class="copy-btn" data-copy="G0014">Salin</button>
-      </div>
-      <div class="cred-row">
-        <div><span class="cred-label">Pass:</span><span class="cred-val">demo123</span></div>
-        <button class="copy-btn" data-copy="demo123">Salin</button>
-      </div>
-    </div>
-
-    <div class="acct-card">
-      <div class="acct-top">
-        <span class="acct-role">Wali</span>
-        <span class="acct-name">Anggun Ramadhan</span>
-      </div>
-      <div class="cred-row">
-        <div><span class="cred-label">User:</span><span class="cred-val">W0001</span></div>
-        <button class="copy-btn" data-copy="W0001">Salin</button>
-      </div>
-      <div class="cred-row">
-        <div><span class="cred-label">Pass:</span><span class="cred-val">demo2026</span></div>
-        <button class="copy-btn" data-copy="demo2026">Salin</button>
-      </div>
-      <p class="acct-note">Terhubung ke murid <b>GALIH DAFFA DARMAWAN</b> (ID: <code>260008</code>, Kelas 1A).</p>
-    </div>
-  </section>
-
-  <div class="toast" id="toast">Disalin!</div>
+  <main class="frame-wrapper">
+    <iframe
+      id="buqis-frame"
+      src="https://script.google.com/macros/s/AKfycbwCqS0IW_6AMk86PVQ9r1rgVwVdb5mN5TJIJDa3B1hWDs374Lgeq_OrBpiyYqde_ymB/exec"
+      title="BUQIS — Sistem Informasi Sekolah (Demo)"
+      allow="camera; microphone; geolocation; clipboard-read; clipboard-write"
+      referrerpolicy="no-referrer-when-downgrade"
+      loading="eager">
+    </iframe>
+  </main>
 
   <script>
-    const toggleBtn = document.getElementById('toggleDemo');
-    const closeBtn = document.getElementById('closeDemo');
-    const panel = document.getElementById('demoPanel');
-    const toast = document.getElementById('toast');
-    let toastTimer;
+    (function () {
+      const loader = document.getElementById('app-loader');
+      const frame = document.getElementById('buqis-frame');
 
-    function setOpen(open) {
-      panel.classList.toggle('open', open);
-      toggleBtn.setAttribute('aria-expanded', String(open));
-    }
-
-    toggleBtn.addEventListener('click', () => setOpen(!panel.classList.contains('open')));
-    closeBtn.addEventListener('click', () => setOpen(false));
-
-    function showToast(msg) {
-      toast.textContent = msg;
-      toast.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.remove('show'), 1400);
-    }
-
-    panel.addEventListener('click', async (e) => {
-      const btn = e.target.closest('.copy-btn');
-      if (!btn) return;
-      const val = btn.dataset.copy;
-      try {
-        await navigator.clipboard.writeText(val);
-      } catch {
-        const ta = document.createElement('textarea');
-        ta.value = val;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        ta.remove();
+      function updateHeight() {
+        document.documentElement.style.setProperty('--app-height', window.innerHeight + 'px');
       }
-      showToast(`"${val}" disalin!`);
-    });
+
+      function hideLoader() {
+        if (loader && !loader.classList.contains('is-hidden')) {
+          loader.classList.add('is-hidden');
+        }
+      }
+
+      updateHeight();
+      window.addEventListener('resize', updateHeight);
+      window.addEventListener('orientationchange', () => setTimeout(updateHeight, 150));
+
+      if (frame) {
+        frame.addEventListener('load', hideLoader);
+      }
+
+      // Fallback agar loader tidak nyangkut jika event load tertahan
+      setTimeout(hideLoader, 8000);
+    })();
   </script>
 </body>
 </html>
