@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BUQIS — Demo SIAKAD</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #1b2a22;
+    }
+    .gas-frame {
+      position: fixed;
+      left: 0;
+      top: -42px; /* Geser ke atas untuk menyembunyikan banner Apps Script */
+      width: 100%;
+      height: calc(100% + 42px);
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+  <iframe
+    class="gas-frame"
+    src="https://script.google.com/macros/s/AKfycbwCqS0IW_6AMk86PVQ9r1rgVwVdb5mN5TJIJDa3B1hWDs374Lgeq_OrBpiyYqde_ymB/exec"
+    allow="camera; microphone; geolocation; clipboard-read; clipboard-write"
+    allowfullscreen
+  ></iframe>
+</body>
+</html>
