@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BUQIS — Demo SIAKAD</title>
   <style>
     :root {
@@ -14,17 +14,27 @@
     html, body {
       width: 100%;
       height: 100%;
+      min-height: 100dvh;
       overflow: hidden;
       background: #1b2a22;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-
-    /* Frame aplikasi */
-    .gas-frame {
+    
+    .frame-wrap {
       position: fixed;
-      left: 0;
-      top: calc(-1 * var(--gas-banner-offset));
+      inset: 0;
       width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+    
+    .gas-frame {
+      position: absolute;
+      top: calc(-1 * var(--gas-banner-offset));
+      left: 0;
+      display: block;
+      width: 100%;
+      min-width: 100%;
       height: calc(100% + var(--gas-banner-offset));
       border: 0;
     }
@@ -186,12 +196,14 @@
   </style>
 </head>
 <body>
-  <iframe
-    class="gas-frame"
-    src="https://script.google.com/macros/s/AKfycbwCqS0IW_6AMk86PVQ9r1rgVwVdb5mN5TJIJDa3B1hWDs374Lgeq_OrBpiyYqde_ymB/exec"
-    allow="camera; microphone; geolocation; clipboard-read; clipboard-write"
-    allowfullscreen
-  ></iframe>
+  <div class="frame-wrap">
+    <iframe
+      class="gas-frame"
+      src="https://script.google.com/macros/s/AKfycbwCqS0IW_6AMk86PVQ9r1rgVwVdb5mN5TJIJDa3B1hWDs374Lgeq_OrBpiyYqde_ymB/exec"
+      allow="camera; microphone; geolocation; clipboard-read; clipboard-write"
+      allowfullscreen
+    ></iframe>
+  </div>
 
   <button class="demo-fab" id="toggleDemo" type="button" aria-expanded="false">
     🔑 Akun Demo
